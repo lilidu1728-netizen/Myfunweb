@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lili — Creative Portfolio</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink:   #ff6fb7;
+      --purple: #a259ff;
+      --yellow: #ffe066;
+      --teal:   #3ddbd9;
+      --coral:  #ff7f50;
+      --bg:     #fdf6ff;
+      --card:   #ffffff;
+      --text:   #2d1b4e;
+      --muted:  #7a5fa3;
+      --radius: 20px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(253,246,255,0.85);
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.9rem 2rem;
+      border-bottom: 2px solid var(--pink);
+    }
+    .nav-logo {
+      font-size: 1.5rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-weight: 600; font-size: 0.95rem;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--pink); }
+
+    /* ── Hero / About ── */
+    #about {
+      display: flex; align-items: center; justify-content: center;
+      gap: 3rem; flex-wrap: wrap;
+      padding: 5rem 2rem 4rem;
+      background: linear-gradient(135deg, #fff0fa 0%, #f0eaff 50%, #e8fbff 100%);
+    }
+    .profile-wrap {
+      position: relative; flex-shrink: 0;
+    }
+    .profile-wrap::before {
+      content: '';
+      position: absolute; inset: -8px;
+      border-radius: 50%;
+      background: conic-gradient(var(--pink), var(--purple), var(--teal), var(--yellow), var(--pink));
+      animation: spin 4s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .profile-img {
+      position: relative; z-index: 1;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid white;
+      display: block;
+    }
+    .about-text { max-width: 480px; }
+    .about-text .greeting {
+      font-size: 1.1rem; color: var(--pink); font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; margin-bottom: .4rem;
+    }
+    .about-text h1 {
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem;
+    }
+    .about-text p {
+      font-size: 1.05rem; line-height: 1.75;
+      color: var(--muted); margin-bottom: 1.2rem;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .tag {
+      padding: .35rem .9rem;
+      border-radius: 100px;
+      font-size: .82rem; font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .tag-pink   { background: #ffe4f5; color: var(--pink); }
+    .tag-purple { background: #f0e5ff; color: var(--purple); }
+    .tag-teal   { background: #e0fafa; color: #1da8a8; }
+    .tag-yellow { background: #fff9db; color: #c5900a; }
+
+    /* ── Section heading ── */
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 900; margin-bottom: 2.5rem;
+      position: relative;
+    }
+    .section-title span {
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section-title::after {
+      content: '';
+      display: block; width: 60px; height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      margin: .6rem auto 0;
+    }
+
+    /* ── Game section ── */
+    #game {
+      padding: 4rem 1.5rem 5rem;
+      background: linear-gradient(180deg, #f0eaff 0%, #fff0fa 100%);
+    }
+    .game-container {
+      max-width: 700px; margin: 0 auto;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 40px rgba(162,89,255,.15);
+      padding: 2rem 1.5rem;
+    }
+
+    /* Hangman SVG */
+    .hangman-wrap {
+      display: flex; justify-content: center; margin-bottom: 1.5rem;
+    }
+    #hangman-svg { max-width: 200px; width: 100%; }
+    .hm-part { stroke: var(--purple); stroke-width: 5; stroke-linecap: round; fill: none; }
+    .hm-head  { stroke: var(--pink); }
+
+    /* Word display */
+    .word-display {
+      display: flex; justify-content: center;
+      flex-wrap: wrap; gap: .5rem;
+      margin-bottom: 1rem;
+    }
+    .letter-box {
+      width: 38px; height: 48px;
+      border-bottom: 3px solid var(--purple);
+      display: flex; align-items: flex-end; justify-content: center;
+      font-size: 1.6rem; font-weight: 800; color: var(--text);
+      line-height: 1; padding-bottom: 2px;
+      transition: color .3s;
+    }
+    .letter-box.revealed { color: var(--purple); }
+    .letter-box.space { border-bottom-color: transparent; width: 20px; }
+
+    /* Hint & status */
+    .game-hint {
+      text-align: center; font-size: .9rem;
+      color: var(--muted); margin-bottom: .8rem; min-height: 1.4em;
+    }
+    .game-status {
+      text-align: center; font-size: 1.1rem; font-weight: 700;
+      min-height: 1.6em; margin-bottom: 1rem;
+    }
+    .status-win  { color: #1da845; }
+    .status-lose { color: var(--coral); }
+
+    /* Wrong letters */
+    .wrong-letters {
+      text-align: center; margin-bottom: 1rem;
+      font-size: .85rem; color: var(--coral); font-weight: 600;
+      min-height: 1.3em;
+    }
+
+    /* Score */
+    .score-bar {
+      display: flex; justify-content: center; gap: 2rem;
+      margin-bottom: 1.2rem; flex-wrap: wrap;
+    }
+    .score-item { text-align: center; }
+    .score-item .val {
+      font-size: 1.6rem; font-weight: 900;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .score-item .lbl { font-size: .72rem; color: var(--muted); font-weight: 600; }
+
+    /* On-screen keyboard */
+    .keyboard {
+      display: flex; flex-wrap: wrap;
+      justify-content: center; gap: .4rem;
+      margin-bottom: 1.2rem;
+    }
+    .key-btn {
+      width: 38px; height: 38px;
+      border: 2px solid var(--purple);
+      border-radius: 8px;
+      background: #f8f0ff;
+      color: var(--purple); font-weight: 700; font-size: .9rem;
+      cursor: pointer;
+      transition: background .15s, transform .1s, opacity .2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .key-btn:hover:not(:disabled) { background: var(--purple); color: #fff; transform: scale(1.08); }
+    .key-btn:disabled { opacity: .3; cursor: default; transform: none; }
+    .key-btn.correct { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .key-btn.wrong   { background: #ffeaea; color: var(--coral); border-color: var(--coral); }
+
+    /* New game button */
+    .btn-new {
+      display: block; margin: 0 auto;
+      padding: .7rem 2rem;
+      border: none; border-radius: 100px;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      color: #fff; font-weight: 800; font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(162,89,255,.3);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-new:hover { transform: scale(1.05); box-shadow: 0 6px 28px rgba(162,89,255,.45); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 2rem 1rem;
+      font-size: .85rem; color: var(--muted);
+      border-top: 2px solid #f0e5ff;
+    }
+    footer span {
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      nav { padding: .7rem 1rem; }
+      .nav-links { gap: .9rem; }
+      #about { padding: 3rem 1rem 3rem; gap: 2rem; }
+      .profile-img { width: 150px; height: 150px; }
+      .key-btn { width: 32px; height: 32px; font-size: .78rem; }
+      .letter-box { width: 30px; height: 40px; font-size: 1.3rem; }
+      .game-container { padding: 1.2rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav>
+  <div class="nav-logo">✦ Lili</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#game">Play</a></li>
+  </ul>
+</nav>
+
+<!-- ── About ── -->
+<section id="about">
+  <div class="profile-wrap">
+    <img class="profile-img" src="Picture 3.png" alt="Lili's profile photo" />
+  </div>
+  <div class="about-text">
+    <div class="greeting">👋 Hello, I'm</div>
+    <h1>Lili</h1>
+    <p>
+      I'm a creative soul who finds magic in colours, shapes, and ideas.
+      Whether I'm sketching a new concept, exploring visual storytelling,
+      or dreaming up something entirely unexpected — creativity is how I
+      make sense of the world.
+    </p>
+    <p>
+      Welcome to my little corner of the internet. Take a look around,
+      and don't forget to play the game below! 🎨
+    </p>
+    <div class="tags">
+      <span class="tag tag-pink">🎨 Creative</span>
+      <span class="tag tag-purple">✨ Imaginative</span>
+      <span class="tag tag-teal">🌊 Curious</span>
+      <span class="tag tag-yellow">💛 Joyful</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Game ── -->
+<section id="game">
+  <h2 class="section-title"><span>Hangman</span> — Art Edition 🎨</h2>
+  <div class="game-container">
+
+    <!-- Score -->
+    <div class="score-bar">
+      <div class="score-item">
+        <div class="val" id="score-wins">0</div>
+        <div class="lbl">WINS</div>
+      </div>
+      <div class="score-item">
+        <div class="val" id="score-streak">0</div>
+        <div class="lbl">STREAK</div>
+      </div>
+      <div class="score-item">
+        <div class="val" id="score-losses">0</div>
+        <div class="lbl">LOSSES</div>
+      </div>
+    </div>
+
+    <!-- Hangman drawing -->
+    <div class="hangman-wrap">
+      <svg id="hangman-svg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- Gallows (always visible) -->
+        <line x1="20" y1="210" x2="180" y2="210" class="hm-part" stroke-width="6"/>
+        <line x1="60" y1="210" x2="60" y2="20"  class="hm-part" stroke-width="6"/>
+        <line x1="60" y1="20"  x2="130" y2="20"  class="hm-part" stroke-width="6"/>
+        <line x1="130" y1="20" x2="130" y2="50"  class="hm-part" stroke-width="4"/>
+        <!-- Parts (hidden initially) -->
+        <circle id="hm-head" cx="130" cy="67" r="17" class="hm-part hm-head" style="display:none"/>
+        <line id="hm-body" x1="130" y1="84" x2="130" y2="140" class="hm-part" style="display:none"/>
+        <line id="hm-arm-l" x1="130" y1="100" x2="105" y2="125" class="hm-part" style="display:none"/>
+        <line id="hm-arm-r" x1="130" y1="100" x2="155" y2="125" class="hm-part" style="display:none"/>
+        <line id="hm-leg-l" x1="130" y1="140" x2="105" y2="170" class="hm-part" style="display:none"/>
+        <line id="hm-leg-r" x1="130" y1="140" x2="155" y2="170" class="hm-part" style="display:none"/>
+      </svg>
+    </div>
+
+    <!-- Hint -->
+    <div class="game-hint" id="game-hint"></div>
+
+    <!-- Word blanks -->
+    <div class="word-display" id="word-display"></div>
+
+    <!-- Status -->
+    <div class="game-status" id="game-status"></div>
+
+    <!-- Wrong letters -->
+    <div class="wrong-letters" id="wrong-letters"></div>
+
+    <!-- On-screen keyboard -->
+    <div class="keyboard" id="keyboard"></div>
+
+    <!-- New game -->
+    <button class="btn-new" id="btn-new">New Word ✨</button>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  Made with <span>♥</span> by Lili &nbsp;·&nbsp; &copy; 2026
+</footer>
+
+<script>
+// ── Word list: art / creative theme ──
+const WORDS = [
+  { word: "WATERCOLOR",  hint: "A transparent paint medium using water" },
+  { word: "PALETTE",     hint: "A flat surface for mixing paint colors" },
+  { word: "CANVAS",      hint: "A stretched fabric used for painting" },
+  { word: "SCULPTURE",   hint: "Three-dimensional art carved or modeled" },
+  { word: "ILLUSTRATION",hint: "A drawing that decorates or explains" },
+  { word: "CHARCOAL",    hint: "A dark drawing medium made from burnt wood" },
+  { word: "MOSAIC",      hint: "Art made from small pieces of tile or glass" },
+  { word: "SKETCHBOOK",  hint: "A bound book of blank pages for drawing" },
+  { word: "GRADIENT",    hint: "A gradual blend from one color to another" },
+  { word: "PORTRAIT",    hint: "A painting or photo of a person's face" },
+  { word: "EASEL",       hint: "A frame that holds a canvas upright" },
+  { word: "COLLAGE",     hint: "Art made by sticking different materials together" },
+  { word: "TEXTURE",     hint: "The feel or appearance of a surface" },
+  { word: "EXHIBITION",  hint: "A public display of artworks" },
+  { word: "PIGMENT",     hint: "The substance that gives paint its color" },
+  { word: "ABSTRACT",    hint: "Art that doesn't depict realistic imagery" },
+  { word: "BRUSHSTROKE", hint: "A single sweep of a paintbrush" },
+  { word: "GALLERY",     hint: "A room or building that exhibits art" },
+  { word: "PERSPECTIVE", hint: "The technique of drawing depth on flat surface" },
+  { word: "SYMMETRY",    hint: "A balanced, mirrored arrangement" },
+];
+
+const PARTS = ['hm-head','hm-body','hm-arm-l','hm-arm-r','hm-leg-l','hm-leg-r'];
+const MAX_WRONG = PARTS.length;
+
+let currentWord = '';
+let currentHint = '';
+let guessed = new Set();
+let wrongCount = 0;
+let gameOver = false;
+let wins = 0, losses = 0, streak = 0;
+let usedIndices = [];
+
+// ── Init keyboard ──
+function buildKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(letter => {
+    const btn = document.createElement('button');
+    btn.className = 'key-btn';
+    btn.id = 'key-' + letter;
+    btn.textContent = letter;
+    btn.setAttribute('aria-label', 'Guess letter ' + letter);
+    btn.addEventListener('click', () => guess(letter));
+    kb.appendChild(btn);
+  });
+}
+
+// ── Start new game ──
+function newGame() {
+  if (usedIndices.length === WORDS.length) usedIndices = [];
+  let idx;
+  do { idx = Math.floor(Math.random() * WORDS.length); }
+  while (usedIndices.includes(idx));
+  usedIndices.push(idx);
+
+  currentWord = WORDS[idx].word;
+  currentHint = WORDS[idx].hint;
+  guessed = new Set();
+  wrongCount = 0;
+  gameOver = false;
+
+  // Reset hangman
+  PARTS.forEach(id => document.getElementById(id).style.display = 'none');
+
+  buildKeyboard();
+  renderWord();
+  document.getElementById('game-hint').textContent = '💡 ' + currentHint;
+  document.getElementById('game-status').textContent = '';
+  document.getElementById('game-status').className = 'game-status';
+  document.getElementById('wrong-letters').textContent = '';
+}
+
+// ── Render word blanks ──
+function renderWord() {
+  const display = document.getElementById('word-display');
+  display.innerHTML = '';
+  currentWord.split('').forEach(ch => {
+    const box = document.createElement('div');
+    if (ch === ' ') {
+      box.className = 'letter-box space';
+    } else {
+      box.className = 'letter-box' + (guessed.has(ch) ? ' revealed' : '');
+      box.textContent = guessed.has(ch) ? ch : '';
+    }
+    display.appendChild(box);
+  });
+}
+
+// ── Guess a letter ──
+function guess(letter) {
+  if (gameOver || guessed.has(letter)) return;
+  guessed.add(letter);
+
+  const btn = document.getElementById('key-' + letter);
+  if (btn) btn.disabled = true;
+
+  if (currentWord.includes(letter)) {
+    btn && btn.classList.add('correct');
+    renderWord();
+    if (isWon()) endGame(true);
+  } else {
+    btn && btn.classList.add('wrong');
+    wrongCount++;
+    document.getElementById(PARTS[wrongCount - 1]).style.display = 'block';
+    updateWrongLetters();
+    if (wrongCount >= MAX_WRONG) endGame(false);
+  }
+}
+
+function updateWrongLetters() {
+  const wrong = [...guessed].filter(l => !currentWord.includes(l));
+  document.getElementById('wrong-letters').textContent =
+    wrong.length ? 'Wrong: ' + wrong.join('  ') : '';
+}
+
+function isWon() {
+  return currentWord.split('').every(ch => ch === ' ' || guessed.has(ch));
+}
+
+function endGame(won) {
+  gameOver = true;
+  const statusEl = document.getElementById('game-status');
+  if (won) {
+    wins++; streak++;
+    statusEl.textContent = '🎉 You got it! Amazing!';
+    statusEl.className = 'game-status status-win';
+  } else {
+    losses++; streak = 0;
+    // Reveal full word
+    renderWordReveal();
+    statusEl.textContent = '💀 The word was: ' + currentWord;
+    statusEl.className = 'game-status status-lose';
+  }
+  updateScores();
+  // Disable all keys
+  document.querySelectorAll('.key-btn').forEach(b => b.disabled = true);
+}
+
+function renderWordReveal() {
+  const boxes = document.querySelectorAll('.letter-box:not(.space)');
+  const letters = currentWord.split('').filter(c => c !== ' ');
+  boxes.forEach((box, i) => {
+    box.textContent = letters[i];
+    if (!guessed.has(letters[i])) {
+      box.style.color = 'var(--coral)';
+    }
+  });
+}
+
+function updateScores() {
+  document.getElementById('score-wins').textContent = wins;
+  document.getElementById('score-streak').textContent = streak;
+  document.getElementById('score-losses').textContent = losses;
+}
+
+// ── Physical keyboard support ──
+document.addEventListener('keydown', e => {
+  if (gameOver) return;
+  const letter = e.key.toUpperCase();
+  if (/^[A-Z]$/.test(letter)) guess(letter);
+});
+
+// ── Buttons ──
+document.getElementById('btn-new').addEventListener('click', newGame);
+
+// ── Start ──
+buildKeyboard();
+newGame();
+</script>
+</body>
+</html>
